@@ -120,7 +120,7 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- audio ---------- */
-const SND=['tawa_cici_besar','tawa_cici_kecil','tawa_oyen_besar','tawa_oyen_kecil','aduh_cici','aduh_oyen','kecewa_cici','kecewa_oyen','drum_kena','lempar_whoosh','meleset_jatuh','menang_fanfare','musik_latar'];
+const SND=['tawa_cici_besar','tawa_cici_kecil','tawa_oyen_besar','tawa_oyen_kecil','aduh_cici','aduh_oyen','kecewa_cici','kecewa_oyen','drum_kena','lempar_whoosh','meleset_jatuh','menang_fanfare','musik_latar','sorak_heboh','sorak_senang','sorak_kecewa'];
 const AC=window.AudioContext||window.webkitAudioContext;
 const ctx=AC?new AC():null; const buf={}; let loaded=0, muted=false, master=null, musicGain=null, musicSrc=null;
 if(ctx){master=ctx.createGain();master.connect(ctx.destination);musicGain=ctx.createGain();musicGain.gain.value=.26;musicGain.connect(master);}
@@ -163,6 +163,58 @@ for(let y=.3;y<2.3;y+=.38)wall.add(mk(BOX,'#B56A4C',0,y,0,.52,.04,8.02));
 [-2.5,0,2.5].forEach(z=>{wall.add(mk(CYL,'#C8553D',0,2.55,z,.18,.28,.18));wall.add(mk(SPH,'#5E9A4E',0,2.78,z,.24,.2,.24))});S.add(wall);
 const clouds=[];[[-8,7,-14],[2,8.5,-16],[10,7.4,-13]].forEach(([x,y,z])=>{const c=new THREE.Group();[[0,0,1.2],[1.1,.2,.9],[-1.1,.1,.85],[.4,.6,.8]].forEach(([a,b,s])=>c.add(mk(SPH,'#FFFFFF',a,b,0,s,s*.8,s*.8)));c.position.set(x,y,z);S.add(c);clouds.push(c)});
 S.add(mk(SPH,new THREE.MeshBasicMaterial({color:'#FFE07A'}),12,10,-22,1.8,1.8,1.8));
+
+/* ---------- penonton ---------- */
+const TEAM={cici:'#E5649A',oyen:'#F29A3A'};
+const ANIMALS=[{k:'kelinci',c:'#F4F1EC'},{k:'anjing',c:'#C8955E'},{k:'beruang',c:'#8B5E3C'},{k:'babi',c:'#F5B5B5'},{k:'katak',c:'#7CC35A'},
+  {k:'bebek',c:'#FFD84D'},{k:'tikus',c:'#B9B4AE'},{k:'panda',c:'#FAFAFA'},{k:'kucing',c:'#9AA4B0'},{k:'rubah',c:'#F08A3A'}];
+const TOR=new THREE.TorusGeometry(.07,.018,6,14,Math.PI), CONE=new THREE.ConeGeometry(1,1,8);
+function makeFan(a,team,flag){
+  const g=new THREE.Group(),b=new THREE.Group();g.add(b);const tc=TEAM[team];
+  b.add(mk(SPH,a.c,0,.42,0,.34,.36,.3));b.add(mk(SPH,tc,0,.34,0,.355,.24,.315));
+  const h=new THREE.Group();h.position.y=.9;b.add(h);h.add(mk(SPH,a.c,0,0,0,.34,.31,.3));
+  const k=a.k;
+  if(k==='kelinci')[-1,1].forEach(s=>h.add(mk(SPH,a.c,s*.12,.36,0,.07,.24,.05)));
+  if(k==='kucing'||k==='rubah')[-1,1].forEach(s=>{const e=mk(CONE,a.c,s*.18,.26,0,.1,.2,.1);e.rotation.z=-s*.3;h.add(e)});
+  if(k==='rubah')h.add(mk(SPH,'#FFF3E6',0,-.1,.18,.18,.12,.13));
+  if(k==='anjing')[-1,1].forEach(s=>h.add(mk(SPH,'#8A5A33',s*.3,-.02,0,.08,.19,.07)));
+  if(k==='beruang'||k==='panda'||k==='tikus'){const ec=k==='panda'?'#222222':a.c,r=k==='tikus'?.14:.1;[-1,1].forEach(s=>{h.add(mk(SPH,ec,s*.22,.25,0,r,r,.06));if(k==='tikus')h.add(mk(SPH,'#F3B7C4',s*.22,.25,.03,.09,.09,.04))})}
+  if(k==='panda')[-1,1].forEach(s=>h.add(mk(SPH,'#222222',s*.11,.04,.24,.08,.07,.04)));
+  if(k==='beruang')h.add(mk(SPH,'#C9A07A',0,-.1,.22,.14,.1,.1));
+  if(k==='babi'){[-1,1].forEach(s=>{const e=mk(CONE,'#E89A9A',s*.2,.24,0,.08,.14,.08);e.rotation.z=-s*.4;h.add(e)});const sn=mk(CYL,'#E89A9A',0,-.07,.28,.09,.06,.09);sn.rotation.x=Math.PI/2;h.add(sn)}
+  if(k==='katak')[-1,1].forEach(s=>{h.add(mk(SPH,a.c,s*.15,.24,.05,.11,.11,.11));h.add(mk(SPH,'#FFFFFF',s*.15,.26,.14,.06,.06,.04))});
+  if(k==='bebek'){h.add(mk(SPH,'#F28C28',0,-.08,.28,.13,.05,.1));h.add(mk(SPH,a.c,0,.32,0,.05,.09,.05))}
+  const ey=k==='katak'?.26:.04,ez=k==='katak'?.17:.27;[-1,1].forEach(s=>h.add(mk(SPH,k==='panda'?'#FFFFFF':'#3A2626',s*.11,ey,ez,.035,.04,.03)));
+  const my=k==='bebek'?-.16:-.11,mz=.29;
+  const smile=new THREE.Mesh(TOR,M('#3A2626'));smile.position.set(0,my+.02,mz);smile.rotation.z=Math.PI;h.add(smile);
+  const open=mk(SPH,'#7A2335',0,my,mz-.02,.08,.07,.04);h.add(open);
+  const frown=new THREE.Mesh(TOR,M('#3A2626'));frown.position.set(0,my-.04,mz);h.add(frown);
+  const arms={};[-1,1].forEach(s=>{const sh=new THREE.Group();sh.position.set(s*.3,.55,0);sh.add(mk(SPH,a.c,0,-.13,0,.08,.16,.08));sh.add(mk(SPH,a.c,0,-.27,0,.08,.08,.08));sh.rotation.z=s*.3;b.add(sh);arms[s]=sh});
+  if(flag){const f=new THREE.Group();f.position.set(0,-.27,0);f.add(mk(CYL,'#7A5A3A',0,.3,0,.015,.65,.015));f.add(mk(BOX,tc,.16,.5,0,.3,.2,.01));arms[1].add(f)}
+  return {g,b,h,arms,smile,open,frown,team,mood:'idle',phase:Math.random()*6.28};
+}
+const fans=[];
+function makeBanner(text,color,x){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const tx=new THREE.CanvasTexture(cv);
+  const draw=()=>{const c=cv.getContext('2d');c.fillStyle='#FFF8EE';c.fillRect(0,0,512,128);c.fillStyle=color;c.fillRect(0,0,512,14);c.fillRect(0,114,512,14);
+    c.font="800 76px 'Baloo 2', 'Trebuchet MS', sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(text,256,70);tx.needsUpdate=true};
+  draw();document.fonts&&document.fonts.ready.then(draw);
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),new THREE.MeshBasicMaterial({map:tx}));p.position.set(x,2.15,-3.95);S.add(p);
+  [-1.55,1.55].forEach(d=>S.add(mk(CYL,'#7A5A3A',x+d,1.1,-3.97,.04,2.2,.04)))}
+['cici','oyen'].forEach((team,ti)=>{const side=ti?1:-1;
+  S.add(mk(BOX,'#D8C3A0',side*4.45,.28,-3.35,6.4,.56,1.1));S.add(mk(BOX,'#C2A87F',side*4.45,.57,-3.35,6.4,.04,1.12));
+  makeBanner(team==='cici'?'AYO CICI!':'AYO OYEN!',TEAM[team],side*4.45);
+  let n=ti*3;[[-2.3,0],[-3.35,.56]].forEach(([z,y],row)=>{for(let i=0;i<7;i++){const x=side*(1.45+i*.9+(row?.45:0));
+    const f=makeFan(ANIMALS[n++%ANIMALS.length],team,(i+row)%3===0);f.g.position.set(x,y,z);f.g.rotation.y=-side*.18;f.g.scale.setScalar(.92);S.add(f.g);fans.push(f)}})});
+function crowd(team,mood){fans.forEach(f=>{if(f.team===team){f.mood=mood;f.t=0}})}
+function animFans(dt,time){fans.forEach(f=>{const p=f.phase,m=f.mood,L=THREE.MathUtils.lerp;let y=0,hx=0,hz=0,az=.3;
+  if(m==='idle'){y=Math.max(0,Math.sin(time*2+p))*.02;hz=Math.sin(time*1.2+p)*.05}
+  else if(m==='heboh'){y=Math.abs(Math.sin(time*9+p))*.32;hx=-.2;hz=Math.sin(time*7+p)*.15;az=2.6+Math.sin(time*14+p)*.45}
+  else if(m==='senang'){y=Math.abs(Math.sin(time*6+p))*.07;az=1.3+Math.sin(time*12+p)*.3}
+  else if(m==='kecewa'){hx=.45;y=-.03;az=.12}
+  else if(m==='sedikit'){hx=.25;az=.2;hz=Math.sin(time*1.5+p)*.06}
+  f.b.position.y=L(f.b.position.y,y,.4);f.h.rotation.x=L(f.h.rotation.x,hx,.15);f.h.rotation.z=L(f.h.rotation.z,hz,.2);
+  f.arms[1].rotation.z=L(f.arms[1].rotation.z,az,.3);f.arms[-1].rotation.z=L(f.arms[-1].rotation.z,-(m==='heboh'?2.6+Math.sin(time*14+p+1)*.45:az),.3);
+  f.smile.visible=m==='idle'||m==='senang';f.open.visible=m==='heboh';f.frown.visible=m==='kecewa'||m==='sedikit'})}
 const shadowMat=new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.16,depthWrite:false});
 function blob(r){const m=new THREE.Mesh(new THREE.CircleGeometry(r,24),shadowMat);m.rotation.x=-Math.PI/2;m.position.y=.012;S.add(m);return m}
 
@@ -266,21 +318,25 @@ function impact(){const foe=turn.foe;duck();
     play('tawa_'+turn.kind+(result==='hijau'?'_besar':'_kecil'),1,.55);
     pop(result==='hijau'?'TEPAT! -1':'KENA DIKIT! -½',result==='hijau'?'#BFF08A':'#FFD86B');
     flight.vel=new THREE.Vector3(-turn.side*1.6,3.2,.6);
+    if(result==='hijau'){crowd(turn.kind,'heboh');crowd(foe.kind,'kecewa');play('sorak_heboh',.85,.15)}
+    else{crowd(turn.kind,'senang');crowd(foe.kind,'sedikit');play('sorak_senang',.7,.2)}
   }else{
     if(power<.5){doBurst(flight.a.position);flight.vel=new THREE.Vector3(-turn.side*1.2,1.5,.3)}else flight.vel=new THREE.Vector3(turn.side*1.2,2,0);
     play('meleset_jatuh',.9);turn.mode='sad';turn.t=0;turn.setFace('kecewa');play('kecewa_'+turn.kind,1,.35);
     foe.mode='laugh';foe.t=0;foe.setFace('senang');play('tawa_'+foe.kind+'_besar',1,.95);
     pop('MELESET!','#FF9C9C');
+    crowd(turn.kind,'sedikit');crowd(foe.kind,'senang');play('sorak_kecewa',.7,.25);play('sorak_senang',.45,.8);
   }
   state='react';st=0}
 function nextTurn(){flight.a.visible=false;ammoShadow.visible=false;flight=null;
   if(lives.cici<=0||lives.oyen<=0){gameOver(lives.cici<=0?oyen:cici);return}
-  throws++;speed=Math.min(.45+throws*.02,.8);setTurn(turn.foe)}
+  throws++;speed=Math.min(.45+throws*.02,.8);crowd('cici','idle');crowd('oyen','idle');setTurn(turn.foe)}
 function gameOver(w){state='over';const l=w.foe;w.mode='laugh';w.setFace('senang');l.mode='sad';l.setFace('kecewa');
+  crowd(w.kind,'heboh');crowd(l.kind,'kecewa');play('sorak_heboh',.9,.3);
   play('menang_fanfare',1);play('tawa_'+w.kind+'_besar',1,1.2);play('kecewa_'+l.kind,.9,.4);
   $('winTxt').innerHTML=`<span class="${w===cici?'c':'o'}">${w.name}</span> menang!`;$('winSub').textContent=l.name+' kehabisan nyawa. Ayo tanding lagi!';
   setTimeout(()=>{$('end').hidden=false;$('again').focus()},1800)}
-function reset(){lives.cici=5;lives.oyen=5;drawHearts();throws=0;speed=.45;$('end').hidden=true;setTurn(Math.random()<.5?cici:oyen)}
+function reset(){lives.cici=5;lives.oyen=5;drawHearts();throws=0;speed=.45;crowd('cici','idle');crowd('oyen','idle');$('end').hidden=true;setTurn(Math.random()<.5?cici:oyen)}
 
 window.addEventListener('pointerdown',e=>{if(e.target.closest('button,.screen'))return;tapThrow()});
 window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){if(state==='aim'){e.preventDefault();tapThrow()}}});
@@ -324,7 +380,7 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;const time=no
       if(f.a.position.y<.15){f.a.position.y=.15;if(Math.abs(f.vel.y)>1.2){f.vel.y*=-.35;f.vel.x*=.5;f.vel.z*=.5}else{f.vel.set(0,0,0)}}}
     ammoShadow.position.set(f.a.position.x,.013,f.a.position.z);const sc=Math.max(.4,1-f.a.position.y*.15);ammoShadow.scale.set(sc,sc,sc)}
   if(state==='react'&&st>2.6)nextTurn();
-  animChar(cici,dt,time);animChar(oyen,dt,time);
+  animChar(cici,dt,time);animChar(oyen,dt,time);animFans(dt,time);
   arrow.visible=state==='aim'||state==='windup';arrow.position.set(turn.root.position.x,3.45+Math.sin(time*5)*.12,turn.home.z);arrow.rotation.y+=dt*2;
   burst.forEach(s=>{if(s.userData.life>0){s.userData.life-=dt;s.userData.v.y-=9*dt;s.position.addScaledVector(s.userData.v,dt);s.rotation.x+=dt*8;const k=Math.max(s.userData.life/.9,0)*.12;s.scale.set(k,k,k)}else s.position.y=-5});
   clouds.forEach((c,i)=>{c.position.x+=dt*(.25+i*.08);if(c.position.x>20)c.position.x=-20});
